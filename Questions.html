@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="FFL.png" type="png">
+    <title>Family Law Questionnaire - Family First Legal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        .brand-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .main-container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            gap: 30px;
+        }
+
+        .progress-sidebar {
+            width: 280px;
+            position: sticky;
+            top: 40px;
+            height: fit-content;
+        }
+
+        .progress-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .progress-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .progress-circle {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            stroke: #e0e0e0;
+            fill: transparent;
+            stroke-width: 12;
+        }
+
+        .progress-ring-progress {
+            stroke: url(#gradient);
+            fill: transparent;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .progress-label {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .progress-stats {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .stat-label {
+            color: #666;
+        }
+
+        .stat-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .form-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="date"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-option,
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .radio-option input,
+        .checkbox-option input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .child-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .child-section h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .add-child-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .add-child-btn:hover {
+            background: #5568d3;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 30px 0;
+        }
+
+        .conditional-field {
+            margin-left: 30px;
+            margin-top: 15px;
+            padding-left: 15px;
+            border-left: 3px solid #667eea;
+        }
+
+        /* Review Page Styles */
+        .review-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .review-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-label {
+            font-weight: 600;
+            color: #555;
+            flex: 1;
+        }
+
+        .review-value {
+            color: #333;
+            flex: 2;
+            text-align: right;
+        }
+
+        .edit-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .edit-btn:hover {
+            background: #5568d3;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 968px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .progress-sidebar {
+                width: 100%;
+                position: relative;
+                top: 0;
+            }
+
+            .progress-card {
+                display: flex;
+                align-items: center;
+                gap: 30px;
+            }
+
+            .progress-circle {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="FFL.png" alt="FFL" class="logo">
+        <div class="brand-name">Family First Legal</div>
+    </header>
+
+    <div class="main-container">
+        <!-- Progress Sidebar -->
+        <div class="progress-sidebar">
+            <div class="progress-card">
+                <h3 class="progress-title">Form Progress</h3>
+               
+                <div class="progress-circle">
+                    <svg class="progress-ring" width="150" height="150">
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-ring-circle" cx="75" cy="75" r="65"></circle>
+                        <circle class="progress-ring-progress" cx="75" cy="75" r="65" id="progressCircle"></circle>
+                    </svg>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+               
+                <p class="progress-label">Complete the form to proceed</p>
+
+                <div class="progress-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Fields Completed:</span>
+                        <span class="stat-value" id="filledCount">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Fields Remaining:</span>
+                        <span class="stat-value" id="remainingCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <!-- Form Page -->
+            <div class="form-card" id="formPage">
+                <h1 class="form-title">Family Law Case Questionnaire</h1>
+
+                <form id="familyLawForm">
+                    <!-- Question 1 -->
+                    <div class="form-group">
+                        <label>1. Are you the applicant or respondent?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="party_type" value="applicant" required>
+                                <span>Applicant</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="party_type" value="respondent">
+                                <span>Respondent</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="form-group">
+                        <label for="court_name">2. Name of court</label>
+                        <input type="text" id="court_name" name="court_name" required>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="form-group">
+                        <label for="case_number">3. Case number</label>
+                        <input type="text" id="case_number" name="case_number" required>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 4 -->
+                    <h3 style="margin-bottom: 20px; color: #667eea;">Your Details</h3>
+                   
+                    <div class="form-group">
+                        <label for="your_name">4. Your name</label>
+                        <input type="text" id="your_name" name="your_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="your_dob">Date of birth</label>
+                        <input type="date" id="your_dob" name="your_dob" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="your_address">Address</label>
+                        <textarea id="your_address" name="your_address" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Do you want to keep your address secret?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="keep_address_secret" value="yes" required>
+                                <span>Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="keep_address_secret" value="no">
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 5 -->
+                    <div class="form-group">
+                        <label>5. Is English your first language?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="english_first" value="yes" required>
+                                <span>Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="english_first" value="no">
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="conditional-field" id="language_fields" style="display: none;">
+                        <div class="form-group">
+                            <label for="first_language">What is your first language?</label>
+                            <input type="text" id="first_language" name="first_language">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Do you need an interpreter provided by the court?</label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="need_interpreter" value="yes">
+                                    <span>Yes</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="need_interpreter" value="no">
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 6 -->
+                    <div class="form-group">
+                        <label for="disability">6. Do you have any disability, physical or non-physical, that might affect your ability to participate in court hearings?</label>
+                        <select id="disability" name="disability" required>
+                            <option value="">Select an option</option>
+                            <option value="none">No disability</option>
+                            <option value="mobility">Mobility issues</option>
+                            <option value="hearing">Hearing impairment</option>
+                            <option value="visual">Visual impairment</option>
+                            <option value="learning">Learning disability</option>
+                            <option value="mental_health">Mental health condition</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 7 -->
+                    <h3 style="margin-bottom: 20px; color: #667eea;">Other Party's Details</h3>
+                   
+                    <div class="form-group">
+                        <label for="other_name">7. The other party's name</label>
+                        <input type="text" id="other_name" name="other_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="other_dob">Date of birth</label>
+                        <input type="date" id="other_dob" name="other_dob" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="other_address">Address</label>
+                        <textarea id="other_address" name="other_address" required></textarea>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 8 - Children Details -->
+                    <h3 style="margin-bottom: 20px; color: #667eea;">Children Details</h3>
+                   
+                    <div id="children_container">
+                        <div class="child-section" data-child="1">
+                            <h4>Child 1</h4>
+                           
+                            <div class="form-group">
+                                <label>Child's name</label>
+                                <input type="text" name="child_1_name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Date of birth</label>
+                                <input type="date" name="child_1_dob" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Living with</label>
+                                <div class="radio-group">
+                                    <label class="radio-option">
+                                        <input type="radio" name="child_1_living" value="you" required>
+                                        <span>You</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="child_1_living" value="other_party">
+                                        <span>Other party</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="child_1_living" value="both">
+                                        <span>Both (shared)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Special education needs</label>
+                                <select name="child_1_sen">
+                                    <option value="none">None</option>
+                                    <option value="adhd">ADHD</option>
+                                    <option value="autism">Autism Spectrum</option>
+                                    <option value="dyslexia">Dyslexia</option>
+                                    <option value="speech">Speech and Language</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Relevant health issues</label>
+                                <select name="child_1_health">
+                                    <option value="none">None</option>
+                                    <option value="asthma">Asthma</option>
+                                    <option value="diabetes">Diabetes</option>
+                                    <option value="allergies">Allergies</option>
+                                    <option value="mental_health">Mental health concerns</option>
+                                    <option value="chronic">Chronic condition</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Previous or current involvement with social services?</label>
+                                <div class="radio-group">
+                                    <label class="radio-option">
+                                        <input type="radio" name="child_1_social_services" value="yes">
+                                        <span>Yes</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="child_1_social_services" value="no" checked>
+                                        <span>No</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="conditional-field" id="child_1_social_fields" style="display: none;">
+                                <div class="form-group">
+                                    <label>Social worker name (if known)</label>
+                                    <input type="text" name="child_1_social_worker">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Local authority name</label>
+                                    <input type="text" name="child_1_local_authority" placeholder="e.g., LB Southwark">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="add-child-btn" id="addChildBtn">+ Add Another Child</button>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 9 -->
+                    <div class="form-group">
+                        <label>9. Do you believe that the child(ren) are at risk of being abducted?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="abduction_risk" value="yes" required>
+                                <span>Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="abduction_risk" value="no">
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 10 -->
+                    <div class="conditional-field" id="abduction_reason" style="display: none;">
+                        <div class="form-group">
+                            <label for="abduction_why">10. Why do you believe the child(ren) may be abducted?</label>
+                            <textarea id="abduction_why" name="abduction_why"></textarea>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 11 -->
+                    <div class="form-group">
+                        <label for="safety_concerns">11. Do you have any other concerns about your child(ren)'s safety and wellbeing?</label>
+                        <textarea id="safety_concerns" name="safety_concerns" required></textarea>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 12 -->
+                    <h3 style="margin-bottom: 20px; color: #667eea;">Safety and Wellbeing Questions</h3>
+                   
+                    <div class="form-group">
+                        <label>12. Has the other party ever told you what you can or cannot:</label>
+                       
+                        <div class="checkbox-group" style="margin-top: 15px; margin-left: 20px;">
+                            <label class="checkbox-option">
+                                <input type="checkbox" name="control_money" value="yes">
+                                <span>Spend money on</span>
+                            </label>
+                            <label class="checkbox-option">
+                                <input type="checkbox" name="control_wear" value="yes">
+                                <span>Wear when you go outside</span>
+                            </label>
+                            <label class="checkbox-option">
+                                <input type="checkbox" name="control_contact" value="yes">
+                                <span>Speak with or spend time with</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Has the other party shouted at you or any of the children?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="shouted" value="yes" required>
+                                <span>Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="shouted" value="no">
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Has the other party threatened you or any of the children?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="threatened" value="yes" required>
+                                <span>Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="threatened" value="no">
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Has the other party used or threatened violence against you or any of the children?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="violence" value="yes" required>
+                                <span>Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="violence" value="no">
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 13 -->
+                    <div class="form-group">
+                        <label for="additional_details">13. You may use this box to provide more details if you wish where you have answered yes to any of the previous questions:</label>
+                        <textarea id="additional_details" name="additional_details"></textarea>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 14 -->
+                    <div class="form-group">
+                        <label>14. Are you alleging that any of the child(ren) have experienced, or are at risk of experiencing, any harm?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="child_harm" value="yes" required>
+                                <span>Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="child_harm" value="no">
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 15 -->
+                    <div class="conditional-field" id="harm_details" style="display: none;">
+                        <div class="form-group">
+                            <label for="harm_explanation">15. Please explain the harm or risk of harm:</label>
+                            <textarea id="harm_explanation" name="harm_explanation"></textarea>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Question 16 -->
+                    <div class="form-group">
+                        <label for="desired_outcome">16. Can you explain what you would like the court to decide – what outcome do you want to achieve?</label>
+                        <textarea id="desired_outcome" name="desired_outcome" required></textarea>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="button-container">
+                        <button type="button" class="btn btn-secondary" id="saveBtn">Save & Continue Later</button>
+                        <button type="submit" class="btn btn-primary">Review Answers</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Review Page -->
+            <div class="form-card hidden" id="reviewPage">
+                <h1 class="form-title">Review Your Answers</h1>
+                <p style="text-align: center; color: #666; margin-bottom: 30px;">Please review your information below. Click "Edit" to make changes or "Submit" to continue.</p>
+               
+                <div id="reviewContent"></div>
+
+                <div class="button-container">
+                    <button type="button" class="btn btn-secondary" id="backToFormBtn">Edit Answers</button>
+                    <button type="button" class="btn btn-primary" id="submitBtn">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let childCount = 1;
+        let formData = {};
+
+        // Progress bar calculation
+    let currentSessionId = null;
+
+document.getElementById('familyLawForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const form = document.getElementById('familyLawForm');
+    const formDataObj = new FormData(form);
+    let formData = {};
+
+    // Collect normal fields
+    for (let [key, value] of formDataObj.entries()) {
+        formData[key] = value;
+    }
+
+    // Convert checkboxes to yes/no
+    const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => {
+        formData[cb.name] = cb.checked ? 'yes' : 'no';
+    });
+
+    // Save to localStorage as backup
+    localStorage.setItem('familyLawFormData', JSON.stringify(formData));
+
+    // Send to backend
+    try {
+        const res = await fetch('backend/save_questionnaire.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+                formData: formData,
+                session_id: currentSessionId
+            })
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+            currentSessionId = result.session_id;
+            window.location.href = 'ReviewAndDownload.html';
+        } else {
+            alert('Could not save to server: ' + (result.message || 'Unknown error'));
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Server error. Your data is still saved in your browser.');
+        window.location.href = 'ReviewAndDownload.html';
+    }
+});
+
+
+    // Remove temporary flags
+    inputs.forEach(input => input.removeAttribute('data-counted'));
+
+    // Calculate %
+    const percentage = Math.round((filled / total) * 100);
+
+    // Update text
+    document.getElementById('progressText').textContent = percentage + '%';
+
+    // Update circle
+    const radius = 65;
+    const circumference = 2 * Math.PI * radius;
+    const offset = circumference - (percentage / 100) * circumference;
+
+    const progressCircle = document.getElementById('progressCircle');
+    progressCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+    progressCircle.style.strokeDashoffset = offset;
+
+    // Update stats
+    document.getElementById('filledCount').textContent = filled;
+    document.getElementById('remainingCount').textContent = total - filled;
+}
+
+
+        // Initial progress setup
+        const progressCircle = document.getElementById('progressCircle');
+        const radius = 65;
+        const circumference = 2 * Math.PI * radius;
+        progressCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+        progressCircle.style.strokeDashoffset = circumference;
+
+        // Update progress on any input change
+        document.getElementById('familyLawForm').addEventListener('input', updateProgress);
+        document.getElementById('familyLawForm').addEventListener('change', updateProgress);
+
+        // Initialize progress
+        updateProgress();
+
+        // Conditional fields - English language
+        document.querySelectorAll('[name="english_first"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const languageFields = document.getElementById('language_fields');
+                if (this.value === 'no') {
+                    languageFields.style.display = 'block';
+                } else {
+                    languageFields.style.display = 'none';
+                }
+                updateProgress();
+            });
+        });
+
+        // Conditional fields - Abduction risk
+        document.querySelectorAll('[name="abduction_risk"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const abductionReason = document.getElementById('abduction_reason');
+                if (this.value === 'yes') {
+                    abductionReason.style.display = 'block';
+                } else {
+                    abductionReason.style.display = 'none';
+                }
+                updateProgress();
+            });
+        });
+
+        // Conditional fields - Child harm
+        document.querySelectorAll('[name="child_harm"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const harmDetails = document.getElementById('harm_details');
+                if (this.value === 'yes') {
+                    harmDetails.style.display = 'block';
+                } else {
+                    harmDetails.style.display = 'none';
+                }
+                updateProgress();
+            });
+        });
+
+        // Social services conditional for first child
+        document.querySelectorAll('[name="child_1_social_services"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const socialFields = document.getElementById('child_1_social_fields');
+                if (this.value === 'yes') {
+                    socialFields.style.display = 'block';
+                } else {
+                    socialFields.style.display = 'none';
+                }
+                updateProgress();
+            });
+        });
+
+        // Add child functionality
+        document.getElementById('addChildBtn').addEventListener('click', function() {
+            childCount++;
+            const childrenContainer = document.getElementById('children_container');
+           
+            const childSection = document.createElement('div');
+            childSection.className = 'child-section';
+            childSection.setAttribute('data-child', childCount);
+           
+            childSection.innerHTML = `
+                <h4>Child ${childCount}</h4>
+               
+                <div class="form-group">
+                    <label>Child's name</label>
+                    <input type="text" name="child_${childCount}_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date of birth</label>
+                    <input type="date" name="child_${childCount}_dob" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Living with</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="child_${childCount}_living" value="you" required>
+                            <span>You</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="child_${childCount}_living" value="other_party">
+                            <span>Other party</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="child_${childCount}_living" value="both">
+                            <span>Both (shared)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Special education needs</label>
+                    <select name="child_${childCount}_sen">
+                        <option value="none">None</option>
+                        <option value="adhd">ADHD</option>
+                        <option value="autism">Autism Spectrum</option>
+                        <option value="dyslexia">Dyslexia</option>
+                        <option value="speech">Speech and Language</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Relevant health issues</label>
+                    <select name="child_${childCount}_health">
+                        <option value="none">None</option>
+                        <option value="asthma">Asthma</option>
+                        <option value="diabetes">Diabetes</option>
+                        <option value="allergies">Allergies</option>
+                        <option value="mental_health">Mental health concerns</option>
+                        <option value="chronic">Chronic condition</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Previous or current involvement with social services?</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="child_${childCount}_social_services" value="yes">
+                            <span>Yes</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="child_${childCount}_social_services" value="no" checked>
+                            <span>No</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="conditional-field" id="child_${childCount}_social_fields" style="display: none;">
+                    <div class="form-group">
+                        <label>Social worker name (if known)</label>
+                        <input type="text" name="child_${childCount}_social_worker">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Local authority name</label>
+                        <input type="text" name="child_${childCount}_local_authority" placeholder="e.g., LB Southwark">
+                    </div>
+                </div>
+            `;
+           
+            childrenContainer.appendChild(childSection);
+
+            // Add event listener for social services conditional
+            childSection.querySelectorAll(`[name="child_${childCount}_social_services"]`).forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const socialFields = document.getElementById(`child_${childCount}_social_fields`);
+                    if (this.value === 'yes') {
+                        socialFields.style.display = 'block';
+                    } else {
+                        socialFields.style.display = 'none';
+                    }
+                    updateProgress();
+                });
+            });
+
+            updateProgress();
+        });
+
+        // Save form data
+        function saveFormData() {
+            const form = document.getElementById('familyLawForm');
+            const formDataObj = new FormData(form);
+            formData = {};
+           
+            for (let [key, value] of formDataObj.entries()) {
+                formData[key] = value;
+            }
+           
+            // Handle checkboxes separately
+            const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                //if (!formData[cb.name]) {
+                formData[cb.name] = cb.checked ? 'yes' : 'no';
+                //}
+            });
+           
+            localStorage.setItem('familyLawFormData', JSON.stringify(formData));
+        }
+
+        // Generate review content
+        function generateReview() {
+            const reviewContent = document.getElementById('reviewContent');
+            let html = '';
+//ask
+            // Basic Information
+            html += '<div class="review-section"><h3>Case Information</h3>';
+            html += `<div class="review-item"><span class="review-label">Party Type:</span><span class="review-value">${formData.party_type || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Court Name:</span><span class="review-value">${formData.court_name || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Case Number:</span><span class="review-value">${formData.case_number || 'Not provided'}</span></div>`;
+            html += '</div>';
+
+            // Your Details
+            html += '<div class="review-section"><h3>Your Details</h3>';
+            html += `<div class="review-item"><span class="review-label">Name:</span><span class="review-value">${formData.your_name || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Date of Birth:</span><span class="review-value">${formData.your_dob || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Address:</span><span class="review-value">${formData.your_address || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Keep Address Secret:</span><span class="review-value">${formData.keep_address_secret || 'Not provided'}</span></div>`;
+            html += '</div>';
+
+            // Language & Accessibility
+            html += '<div class="review-section"><h3>Language & Accessibility</h3>';
+            html += `<div class="review-item"><span class="review-label">English First Language:</span><span class="review-value">${formData.english_first || 'Not provided'}</span></div>`;
+            if (formData.english_first === 'no') {
+                html += `<div class="review-item"><span class="review-label">First Language:</span><span class="review-value">${formData.first_language || 'Not provided'}</span></div>`;
+                html += `<div class="review-item"><span class="review-label">Need Interpreter:</span><span class="review-value">${formData.need_interpreter || 'Not provided'}</span></div>`;
+            }
+            html += `<div class="review-item"><span class="review-label">Disability:</span><span class="review-value">${formData.disability || 'Not provided'}</span></div>`;
+            html += '</div>';
+
+            // Other Party Details
+            html += '<div class="review-section"><h3>Other Party Details</h3>';
+            html += `<div class="review-item"><span class="review-label">Name:</span><span class="review-value">${formData.other_name || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Date of Birth:</span><span class="review-value">${formData.other_dob || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Address:</span><span class="review-value">${formData.other_address || 'Not provided'}</span></div>`;
+            html += '</div>';
+
+            // Children Details
+            for (let i = 1; i <= childCount; i++) {
+                if (formData[`child_${i}_name`]) {
+                    html += `<div class="review-section"><h3>Child ${i} Details</h3>`;
+                    html += `<div class="review-item"><span class="review-label">Name:</span><span class="review-value">${formData[`child_${i}_name`] || 'Not provided'}</span></div>`;
+                    html += `<div class="review-item"><span class="review-label">Date of Birth:</span><span class="review-value">${formData[`child_${i}_dob`] || 'Not provided'}</span></div>`;
+                    html += `<div class="review-item"><span class="review-label">Living With:</span><span class="review-value">${formData[`child_${i}_living`] || 'Not provided'}</span></div>`;
+                    html += `<div class="review-item"><span class="review-label">Special Education Needs:</span><span class="review-value">${formData[`child_${i}_sen`] || 'None'}</span></div>`;
+                    html += `<div class="review-item"><span class="review-label">Health Issues:</span><span class="review-value">${formData[`child_${i}_health`] || 'None'}</span></div>`;
+                    html += `<div class="review-item"><span class="review-label">Social Services Involvement:</span><span class="review-value">${formData[`child_${i}_social_services`] || 'No'}</span></div>`;
+                    if (formData[`child_${i}_social_services`] === 'yes') {
+                        html += `<div class="review-item"><span class="review-label">Social Worker:</span><span class="review-value">${formData[`child_${i}_social_worker`] || 'Not provided'}</span></div>`;
+                        html += `<div class="review-item"><span class="review-label">Local Authority:</span><span class="review-value">${formData[`child_${i}_local_authority`] || 'Not provided'}</span></div>`;
+                    }
+                    html += '</div>';
+                }
+            }
+
+            // Safety Concerns
+            html += '<div class="review-section"><h3>Safety & Wellbeing</h3>';
+            html += `<div class="review-item"><span class="review-label">Abduction Risk:</span><span class="review-value">${formData.abduction_risk || 'Not provided'}</span></div>`;
+            if (formData.abduction_risk === 'yes') {
+                html += `<div class="review-item"><span class="review-label">Abduction Reason:</span><span class="review-value">${formData.abduction_why || 'Not provided'}</span></div>`;
+            }
+            html += `<div class="review-item"><span class="review-label">Safety Concerns:</span><span class="review-value">${formData.safety_concerns || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Control Over Money:</span><span class="review-value">${formData.control_money || 'No'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Control Over Clothing:</span><span class="review-value">${formData.control_wear || 'No'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Control Over Contact:</span><span class="review-value">${formData.control_contact || 'No'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Shouting:</span><span class="review-value">${formData.shouted || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Threats:</span><span class="review-value">${formData.threatened || 'Not provided'}</span></div>`;
+            html += `<div class="review-item"><span class="review-label">Violence:</span><span class="review-value">${formData.violence || 'Not provided'}</span></div>`;
+            if (formData.additional_details) {
+                html += `<div class="review-item"><span class="review-label">Additional Details:</span><span class="review-value">${formData.additional_details}</span></div>`;
+            }
+            html += '</div>';
+
+            // Child Harm
+            html += '<div class="review-section"><h3>Child Harm Allegations</h3>';
+            html += `<div class="review-item"><span class="review-label">Child Harm Alleged:</span><span class="review-value">${formData.child_harm || 'Not provided'}</span></div>`;
+            if (formData.child_harm === 'yes') {
+                html += `<div class="review-item"><span class="review-label">Harm Explanation:</span><span class="review-value">${formData.harm_explanation || 'Not provided'}</span></div>`;
+            }
+            html += '</div>';
+
+            // Desired Outcome
+            html += '<div class="review-section"><h3>Desired Outcome</h3>';
+            html += `<div class="review-item"><span class="review-label">What You Want the Court to Decide:</span><span class="review-value">${formData.desired_outcome || 'Not provided'}</span></div>`;
+            html += '</div>';
+
+            reviewContent.innerHTML = html;
+        }
+        // Form submission
+        document.getElementById('familyLawForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Form Submitted!');
+   
+           // Save data
+           const form = document.getElementById('familyLawForm');
+           const formDataObj = new FormData(form);
+           let formData = {};
+   
+           for (let [key, value] of formDataObj.entries()) {
+               formData[key] = value;
+           }
+   
+           // Handle checkboxes
+           const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+           checkboxes.forEach(cb => {
+               formData[cb.name] = cb.checked ? 'yes' : 'no';
+           });
+   
+          // Save to localStorage
+          localStorage.setItem('familyLawFormData', JSON.stringify(formData));
+          console.log('Data saved:', formData);
+   
+          // Redirect after a short delay
+          setTimeout(() => {
+              window.location.href = 'ReviewAndDownload.html';
+          }, 500);
+   //ask
+          return false;
+        });
+
+
+        // Back to form button
+        document.getElementById('backToFormBtn').addEventListener('click', function() {
+            document.getElementById('reviewPage').classList.add('hidden');
+            document.getElementById('formPage').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        });
+
+        // Save button
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            saveFormData();
+            alert('Your progress has been saved! You can return later to complete the form.');
+        });
+
+        // Submit button
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            saveFormData();
+            alert('Form submitted successfully!');
+            // Here you would send the data to your server
+            window.location.href = 'ReviewAndDownload.html';
+        });
+//ask
+        // Load saved data on page load
+        window.addEventListener('load', function() {
+            const savedData = localStorage.getItem('familyLawFormData');
+            if (savedData) {
+                formData = JSON.parse(savedData);
+                // You could optionally populate the form with saved data here
+            }
+        });

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Family First Legal- Review & Download</title>
+    <link rel="icon" href="FFL.png" type="image/png">
+
+    <!-- jsPDF CDN for REAL PDF output -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            min-height: 100vh; padding: 20px; display:flex; align-items:center; justify-content:center;
+        }
+        .container {
+            width: 100%; max-width: 1100px; background: #fff; border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.18); overflow: hidden;
+        }
+        .header {
+            display:flex; align-items:center; gap:16px; padding:20px 30px; border-bottom:1px solid #f0f0f0;
+            background:#fff;
+        }
+        .logo { width:48px; height:48px; object-fit:contain; border-radius:8px; }
+        .brand { font-size:20px; font-weight:700; color:#333; }
+        .content { padding:30px; display:grid; grid-template-columns: 1fr 480px; gap:24px; }
+        .panel { background:#fbfdff; padding:20px; border-radius:10px; border:1px solid #eee; }
+        .review-list { max-height:66vh; overflow:auto; padding-right:8px; }
+        .section-title { color:#2e4bb7; font-weight:700; margin-bottom:12px; font-size:16px; }
+        .kv { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px dashed #eee; }
+        .kv .k { color:#666; font-weight:600; }
+        .kv .v { color:#222; text-align:right; max-width:60%; word-wrap:break-word; }
+        .empty { color:#999; font-style:italic; }
+        .controls { display:flex; gap:12px; justify-content:center; margin-top:18px; }
+        button { cursor:pointer; padding:12px 18px; border-radius:8px; font-weight:700; border:none; }
+        .btn-edit { background:#fff; color:#667eea; border:2px solid #667eea; }
+        .btn-generate { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; }
+        .letter-panel { padding:24px; max-height:72vh; overflow:auto; border-left:1px solid #f2f2f2; }
+        .letter { white-space:pre-wrap; font-size:15px; line-height:1.6; color:#222; }
+        .download-row { display:flex; justify-content:flex-end; margin-top:16px; }
+        .btn-download { padding:12px 16px; background:#2e4bb7; color:white; border-radius:8px; }
+        .loading { text-align:center; padding:40px; color:#667eea; }
+        .error { color:#d32f2f; padding:20px; text-align:center; background:#ffebee; border-radius:8px; margin:20px; }
+        @media (max-width: 980px) {
+            .content { grid-template-columns: 1fr; }
+            .letter-panel { order: 2; }
+            .panel { order: 1; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <img src="FFL.png" class="logo">
+        <div class="brand">Family First Legal</div>
+    </div>
+
+    <div class="content">
+        <!-- REVIEW PANEL -->
+        <div class="panel review-list">
+            <div class="section-title">Review your answers</div>
+            <div id="reviewContent">
+                <div class="loading">Loading your questionnaire data...</div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-edit" id="btnEdit">Edit Answers</button>
+                <button class="btn-generate" id="btnGenerate">Generate Court Document</button>
+            </div>
+        </div>
+
+        <!-- LETTER PANEL -->
+        <div class="panel letter-panel">
+            <div class="section-title">Draft Court Letter</div>
+            <div id="letterBox" class="letter">
+                <div style="color:#999;">Click "Generate Court Document" to create your letter.</div>
+            </div>
+
+            <div class="download-row">
+                <button class="btn-download" id="downloadPDF">Download PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = "familyLawFormData";
+let formData = {};
+let currentSessionId = null;
+
+// Load data from database when page loads
+window.addEventListener('load', async function() {
+    await loadDataFromDatabase();
+});
+
+async function loadDataFromDatabase() {
+    try {
+        const response = await fetch('backend/get_questionnaire.php', {
+            method: 'GET',
+            credentials: 'include'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success && result.formData) {
+            formData = result.formData;
+            currentSessionId = result.session_id;
+            buildReview(formData);
+            
+            // Also save to localStorage as backup
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+            
+            console.log('Data loaded from database successfully');
+        } else {
+            // Fallback to localStorage if database fails
+            console.warn('Database load failed, trying localStorage...');
+            formData = loadSavedDataFromLocalStorage();
+            
+            if (Object.keys(formData).length > 0) {
+                buildReview(formData);
+                document.getElementById('reviewContent').innerHTML += 
+                    '<div class="error">⚠️ Loaded from browser backup. Database connection may have failed.</div>';
+            } else {
+                document.getElementById('reviewContent').innerHTML = 
+                    '<div class="error">No saved data found. Please complete the questionnaire first.<br><br>' +
+                    '<button onclick="location.href=\'Questions.html\'" style="padding:10px 20px; background:#667eea; color:white; border:none; border-radius:8px; cursor:pointer;">Go to Questionnaire</button></div>';
+            }
+        }
+    } catch (error) {
+        console.error('Error loading data:', error);
+        
+        // Fallback to localStorage
+        formData = loadSavedDataFromLocalStorage();
+        
+        if (Object.keys(formData).length > 0) {
+            buildReview(formData);
+            document.getElementById('reviewContent').innerHTML += 
+                '<div class="error">⚠️ Network error. Loaded from browser backup.</div>';
+        } else {
+            document.getElementById('reviewContent').innerHTML = 
+                '<div class="error">Failed to load data. Please check your connection and try again.<br><br>' +
+                '<button onclick="location.reload()" style="padding:10px 20px; background:#667eea; color:white; border:none; border-radius:8px; cursor:pointer;">Retry</button></div>';
+        }
+    }
+}
+
+function loadSavedDataFromLocalStorage() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch {
+        return {};
+    }
+}
+
+function escapeHtml(s){
+    return String(s)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;");
+}
+
+function buildReview(data) {
+    let html = "";
+    const row = (k,v)=> `<div class="kv"><div class="k">${k}</div><div class="v">${v || '<span class="empty">Not provided</span>'}</div></div>`;
+
+    html += `<div class="section-title">Case Information</div>`;
+    html += row("Party type", data.party_type);
+    html += row("Court name", data.court_name);
+    html += row("Case number", data.case_number);
+
+    html += `<div class="section-title" style="margin-top:10px;">Your Details</div>`;
+    html += row("Your name", data.your_name);
+    html += row("Your DOB", data.your_dob);
+    html += row("Address", data.keep_address_secret === "yes" ? "Address withheld" : data.your_address);
+    html += row("Keep address secret", data.keep_address_secret);
+    html += row("English first language?", data.english_first);
+
+    if (data.english_first === "no") {
+        html += row("First language", data.first_language);
+        html += row("Interpreter needed?", data.need_interpreter);
+    }
+
+    html += row("Disability/Accessibility", data.disability);
+
+    html += `<div class="section-title" style="margin-top:10px;">Other Party Details</div>`;
+    html += row("Other party name", data.other_name);
+    html += row("Other party DOB", data.other_dob);
+    html += row("Other party address", data.other_address);
+
+    html += `<div class="section-title" style="margin-top:10px;">Children</div>`;
+    let i = 1, found = false;
+    while (data[`child_${i}_name`]) {
+        found = true;
+        html += `<div style="margin-top:15px;"><strong>Child ${i}</strong></div>`;
+        html += row("Name", data[`child_${i}_name`]);
+        html += row("DOB", data[`child_${i}_dob`]);
+        html += row("Living with", data[`child_${i}_living`]);
+        html += row("SEN", data[`child_${i}_sen`]);
+        html += row("Health", data[`child_${i}_health`]);
+        html += row("Social services", data[`child_${i}_social_services`]);
+        
+        if (data[`child_${i}_social_services`] === "yes") {
+            html += row("Social worker", data[`child_${i}_social_worker`]);
+            html += row("Local authority", data[`child_${i}_local_authority`]);
+        }
+        i++;
+    }
+    if (!found) html += row("Children", "None");
+
+    html += `<div class="section-title" style="margin-top:10px;">Safety & Welfare</div>`;
+    html += row("Abduction risk", data.abduction_risk);
+    if(data.abduction_risk==="yes") html += row("Abduction details", data.abduction_why);
+    html += row("Safety concerns", data.safety_concerns);
+
+    html += `<div class="section-title" style="margin-top:10px;">Control & Behaviour</div>`;
+    html += row("Control of money", data.control_money);
+    html += row("Control of clothing", data.control_wear);
+    html += row("Control of contact", data.control_contact);
+    html += row("Shouting", data.shouted);
+    html += row("Threats", data.threatened);
+    html += row("Violence", data.violence);
+    
+    if (data.additional_details) {
+        html += row("Additional details", data.additional_details);
+    }
+
+    html += `<div class="section-title" style="margin-top:10px;">Child Harm</div>`;
+    html += row("Child harm alleged", data.child_harm);
+    if (data.child_harm === "yes") {
+        html += row("Harm explanation", data.harm_explanation);
+    }
+
+    html += `<div class="section-title" style="margin-top:10px;">Outcome Requested</div>`;
+    html += row("What you want", data.desired_outcome);
+
+    document.getElementById("reviewContent").innerHTML = html;
+}
+
+function buildLetter(data){
+    let L = [];
+
+    // Your address
+    let yourAddress = data.keep_address_secret==="yes"
+        ? "Address withheld for safety reasons"
+        : (data.your_address || "Not provided");
+
+    // Header with your details
+    L.push(data.your_name || "Not provided");
+    L.push(yourAddress);
+    L.push("");
+    L.push(new Date().toLocaleDateString('en-GB'));
+    L.push("");
+    L.push("");
+
+    // Court details
+    L.push("The Family Court at " + (data.court_name || "[Court Name Not Provided]"));
+    L.push("Case Number: " + (data.case_number || "[Case Number Not Provided]"));
+    L.push("");
+    L.push("");
+
+    // Parties
+    L.push("IN THE MATTER OF:");
+    L.push("");
+    L.push(data.your_name + " (" + (data.party_type === "applicant" ? "Applicant" : "Respondent") + ")");
+    L.push("");
+    L.push("- and -");
+    L.push("");
+    L.push((data.other_name || "Not provided") + " (" + (data.party_type === "applicant" ? "Respondent" : "Applicant") + ")");
+    L.push("");
+    L.push("");
+
+    // Children
+    L.push("CONCERNING THE CHILD(REN):");
+    L.push("");
+
+    let i=1, childFound=false;
+    while(data[`child_${i}_name`]){
+        let childName = data[`child_${i}_name`];
+        let childDOB = data[`child_${i}_dob`] || "DOB not provided";
+        L.push(`  ${i}. ${childName} - Date of Birth: ${childDOB}`);
+        childFound=true; 
+        i++;
+    }
+    if(!childFound) {
+        L.push("  [No children details provided]");
+    }
+
+    L.push("");
+    L.push("═".repeat(70));
+    L.push("");
+    L.push("");
+
+    // Letter body
+    L.push("Dear Sir/Madam,");
+    L.push("");
+    L.push("RE: POSITION STATEMENT FOR INITIAL HEARING");
+    L.push("");
+    L.push("I write to provide the court with a summary of my position in these proceedings.");
+    L.push("");
+    L.push("");
+
+    // Section 1: Background
+    L.push("1. BACKGROUND AND CURRENT ARRANGEMENTS");
+    L.push("");
+    L.push("I am the " + (data.party_type === "applicant" ? "applicant" : "respondent") + " in these proceedings. The child(ren) listed above are currently:");
+    L.push("");
+    
+    i = 1;
+    while(data[`child_${i}_name`]){
+        let childName = data[`child_${i}_name`];
+        let living = data[`child_${i}_living`] || "not specified";
+        let livingDesc = living === "you" ? "living with me" : 
+                         living === "other_party" ? "living with the other party" : 
+                         living === "both" ? "subject to shared care arrangements" : living;
+        
+        L.push(`  • ${childName}: ${livingDesc}`);
+        i++;
+    }
+    L.push("");
+    L.push("");
+
+    // Section 2: Children's needs
+    L.push("2. CHILDREN'S NEEDS AND WELFARE");
+    L.push("");
+    
+    i = 1;
+    let hasSpecialNeeds = false;
+    while(data[`child_${i}_name`]){
+        let childName = data[`child_${i}_name`];
+        let sen = data[`child_${i}_sen`];
+        let health = data[`child_${i}_health`];
+        let socialServices = data[`child_${i}_social_services`];
+        
+        if ((sen && sen !== "none") || (health && health !== "none") || socialServices === "yes") {
+            hasSpecialNeeds = true;
+            L.push(`Regarding ${childName}:`);
+            
+            if (sen && sen !== "none") {
+                L.push(`  • Special Educational Needs: ${sen}`);
+            }
+            if (health && health !== "none") {
+                L.push(`  • Health considerations: ${health}`);
+            }
+            if (socialServices === "yes") {
+                L.push(`  • Social services involvement: Yes`);
+                if (data[`child_${i}_social_worker`]) {
+                    L.push(`    - Social worker: ${data[`child_${i}_social_worker`]}`);
+                }
+                if (data[`child_${i}_local_authority`]) {
+                    L.push(`    - Local authority: ${data[`child_${i}_local_authority`]}`);
+                }
+            }
+            L.push("");
+        }
+        i++;
+    }
+    
+    if (!hasSpecialNeeds) {
+        L.push("The child(ren) have no special educational or health needs requiring specific arrangements at this time.");
+        L.push("");
+    }
+    L.push("");
+
+    // Section 3: Safety concerns
+    L.push("3. SAFETY AND WELFARE CONCERNS");
+    L.push("");
+    
+    if (data.safety_concerns && data.safety_concerns.trim() !== "") {
+        L.push("I have the following concerns about the child(ren)'s safety and wellbeing:");
+        L.push("");
+        L.push(data.safety_concerns);
+        L.push("");
+    } else {
+        L.push("No specific safety concerns have been raised at this time.");
+        L.push("");
+    }
+
+    // Abduction risk
+    if(data.abduction_risk==="yes"){
+        L.push("ABDUCTION RISK:");
+        L.push("");
+        L.push("I believe there is a risk that the child(ren) may be abducted. My reasons are as follows:");
+        L.push("");
+        L.push(data.abduction_why || "Details not provided");
+        L.push("");
+        L.push("I respectfully request the court considers appropriate safeguarding measures.");
+        L.push("");
+    }
+    L.push("");
+
+    // Section 4: Allegations of controlling or harmful behaviour
+    L.push("4. ALLEGATIONS OF CONTROLLING OR HARMFUL BEHAVIOUR");
+    L.push("");
+    
+    let hasAllegations = false;
+    
+    if (data.control_money === "yes" || data.control_wear === "yes" || data.control_contact === "yes") {
+        hasAllegations = true;
+        L.push("The other party has exercised controlling behaviour, including:");
+        L.push("");
+        if (data.control_money === "yes") L.push("  • Controlling what I can spend money on");
+        if (data.control_wear === "yes") L.push("  • Dictating what I wear when going outside");
+        if (data.control_contact === "yes") L.push("  • Controlling who I speak with or spend time with");
+        L.push("");
+    }
+    
+    if (data.shouted === "yes") {
+        hasAllegations = true;
+        L.push("The other party has shouted at me and/or the child(ren).");
+        L.push("");
+    }
+    
+    if (data.threatened === "yes") {
+        hasAllegations = true;
+        L.push("The other party has made threats towards me and/or the child(ren).");
+        L.push("");
+    }
+    
+    if (data.violence === "yes") {
+        hasAllegations = true;
+        L.push("The other party has used or threatened violence against me and/or the child(ren).");
+        L.push("");
+    }
+    
+    if (data.additional_details && data.additional_details.trim() !== "") {
+        L.push("Additional details:");
+        L.push("");
+        L.push(data.additional_details);
+        L.push("");
+    }
+    
+    if (!hasAllegations) {
+        L.push("No allegations of controlling or harmful behaviour are made at this time.");
+        L.push("");
+    }
+    L.push("");
+
+    // Section 5: Child harm allegations
+    if (data.child_harm === "yes") {
+        L.push("5. ALLEGATIONS OF HARM TO CHILD(REN)");
+        L.push("");
+        L.push("I am alleging that the child(ren) have experienced, or are at risk of experiencing, harm.");
+        L.push("");
+        L.push("Details of the alleged harm or risk:");
+        L.push("");
+        L.push(data.harm_explanation || "Details not provided");
+        L.push("");
+        L.push("I ask the court to consider these matters carefully when making any decisions about the child(ren)'s welfare.");
+        L.push("");
+        L.push("");
+    }
+
+    // Section 6: What you're asking for
+    L.push("6. ORDERS SOUGHT");
+    L.push("");
+    L.push("I respectfully ask the court to decide the following:");
+    L.push("");
+    L.push(data.desired_outcome || "Not specified");
+    L.push("");
+    L.push("");
+
+    // Section 7: Additional information
+    L.push("7. ADDITIONAL MATTERS");
+    L.push("");
+    
+    if(data.english_first==="no"){
+        L.push("INTERPRETER REQUIREMENT:");
+        L.push("");
+        L.push("English is not my first language. My first language is " + (data.first_language || "not specified") + ".");
+        
+        if (data.need_interpreter === "yes") {
+            L.push("I respectfully request that the court arranges an interpreter to assist me in these proceedings.");
+        }
+        L.push("");
+    }
+    
+    if (data.disability && data.disability !== "none") {
+        L.push("DISABILITY/ACCESSIBILITY REQUIREMENTS:");
+        L.push("");
+        L.push("I have disclosed the following which may affect my participation in court hearings: " + data.disability);
+        L.push("I request the court makes appropriate adjustments to ensure I can participate fully.");
+        L.push("");
+    }
+    
+    L.push("");
+
+    // Closing
+    L.push("I trust this statement assists the court and I remain available to provide any further information required.");
+    L.push("");
+    L.push("");
+    L.push("Yours faithfully,");
+    L.push("");
+    L.push("");
+    L.push("");
+    L.push(data.your_name || "Not provided");
+    L.push("");
+    L.push("Date: " + new Date().toLocaleDateString('en-GB'));
+
+    return L.join("\n");
+}
+
+// Generate letter on button click
+document.getElementById("btnGenerate").addEventListener("click", () => {
+    if (Object.keys(formData).length === 0) {
+        alert('No data available. Please complete the questionnaire first.');
+        return;
+    }
+
+    const letter = buildLetter(formData);
+    document.getElementById("letterBox").textContent = letter;
+    
+    // Scroll to letter
+    document.querySelector('.letter-panel').scrollIntoView({ behavior: 'smooth' });
+});
+
+// For editing answers
+document.getElementById("btnEdit").onclick = ()=> location.href="Questions.html";
+
+// DOWNLOAD PDF FUNCTION
+document.getElementById("downloadPDF").addEventListener("click", async () => {
+    const letterText = document.getElementById("letterBox").textContent;
+    
+    if (!letterText || letterText.includes("Click \"Generate Court Document\"")) {
+        alert('Please generate the court document first by clicking "Generate Court Document".');
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: "pt", format: "a4" });
+
+    const margin = 50;
+    const maxWidth = 495;
+    const lineHeight = 14;
+
+    const lines = pdf.splitTextToSize(letterText, maxWidth);
+    let y = margin;
+
+    for (let line of lines) {
+        if (y > 780) {  // new page
+            pdf.addPage();
+            y = margin;
+        }
+        pdf.text(line, margin, y);
+        y += lineHeight;
+    }
+
+    const fileName = `Court_Letter_${data.case_number || 'draft'}_${new Date().toISOString().split('T')[0]}.pdf`;
+    pdf.save(fileName);
+});
+</script>
+
+</body>
+</html>
